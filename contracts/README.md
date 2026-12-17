@@ -9,3 +9,5 @@ Commands include unit, invite, open, vote, close, expense and payment.
 Amounts are integer cents. Preserve request UUIDs across financial retries.
 
 [Checks](../tests/integration/Checks.cs) · [Home](../README.md)
+
+[Custom tables and relationships](catalog.md)

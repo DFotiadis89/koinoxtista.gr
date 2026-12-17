@@ -9,5 +9,6 @@
     <InternalsVisibleTo Include="Checks" />
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <EmbeddedResource Include="Persistence/001.sql" LogicalName="Koinoxtista.Persistence.001.sql" />
+    <EmbeddedResource Include="../clients/admin/src/content/catalog.json" LogicalName="Koinoxtista.catalog.json" />
   </ItemGroup>
 </Project>

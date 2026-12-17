@@ -1,4 +1,5 @@
 #requires -Version 7.4
+param([switch]$StockCatalog)
 $ErrorActionPreference = 'Stop'
 Import-Module Microsoft.PowerShell.Utility
 $base = '/api/communities/'
@@ -112,3 +113,27 @@ Invoke-LocalApi $member $second $payment 404
 Invoke-LocalApi $member "$second/ledger.ods" -Status 404
 $other = Invoke-LocalApi $owner $second
 Assert-LocalCheck (!$other.proposals.Count -and !$other.entries.Count) 'Community isolation'
+
+if (!$StockCatalog) { return }
+# Exercise the stock supplier / maintenance schema in a disposable database.
+$catalog = Invoke-LocalApi $owner "$first/catalog"
+$version = $catalog.spec.version
+Invoke-LocalApi $member "$first/catalog" -Status 403
+$supplier = @{ version = $version; values = @{ name = 'Συνεργείο Α' } }
+Invoke-LocalApi $member "$first/catalog/suppliers" $supplier 403
+$provider = Invoke-LocalApi $owner "$first/catalog/suppliers" $supplier
+$job = @{ version = $version; values = @{
+    title = 'Έλεγχος'; supplier = $provider.id; scheduled = '2027-01-20'; minutes = '45'
+} }
+Invoke-LocalApi $owner "$second/catalog/maintenance" $job 400
+Invoke-LocalApi $member "$second/catalog" -Status 404
+$job.values.minutes = 'wrong'
+Invoke-LocalApi $owner "$first/catalog/maintenance" $job 400
+$job.values.minutes = '45'
+$job.version = $version + 1
+Invoke-LocalApi $owner "$first/catalog/maintenance" $job 409
+$job.version = $version
+$record = Invoke-LocalApi $owner "$first/catalog/maintenance" $job
+$after = Invoke-LocalApi $owner "$first/catalog"
+Assert-LocalCheck ($after.rows.Count -eq 2 -and $record.values.supplier -eq $provider.id) 'Linked records'
+Assert-LocalCheck ((Invoke-LocalApi $owner "$second/catalog").rows.Count -eq 0) 'Catalog isolation'

@@ -10,6 +10,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
 WORKDIR /src
 COPY backend/Koinoxtista.csproj backend/
 RUN dotnet restore backend/Koinoxtista.csproj
+COPY clients/admin/src/content/catalog.json clients/admin/src/content/
 COPY backend/ backend/
 COPY contracts/ contracts/
 COPY modules/ modules/

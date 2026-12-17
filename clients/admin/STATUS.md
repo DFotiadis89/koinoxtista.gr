@@ -1,8 +1,7 @@
-# admin
+# Schema editor
 
-Scaffold only. No tests have run.
-Next, describe the smallest fixture for this case.
-
-An administrator for A cannot edit B.
+Local Keystatic configuration added. No install, lockfile, build or runtime checks yet.
+Next, verify nested field edits and a clean save without schema drift.
+Check that a community owner cannot write into another community.
 
 [Scope](README.md)

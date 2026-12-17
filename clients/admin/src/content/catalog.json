@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "key": "suppliers",
+      "label": "Προμηθευτές",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Επωνυμία",
+          "kind": "text",
+          "required": true,
+          "target": ""
+        },
+        {
+          "key": "phone",
+          "label": "Τηλέφωνο",
+          "kind": "text",
+          "required": false,
+          "target": ""
+        }
+      ]
+    },
+    {
+      "key": "maintenance",
+      "label": "Εργασίες συντήρησης",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Εργασία",
+          "kind": "text",
+          "required": true,
+          "target": ""
+        },
+        {
+          "key": "supplier",
+          "label": "Προμηθευτής",
+          "kind": "reference",
+          "required": true,
+          "target": "suppliers"
+        },
+        {
+          "key": "scheduled",
+          "label": "Ημερομηνία",
+          "kind": "date",
+          "required": true,
+          "target": ""
+        },
+        {
+          "key": "minutes",
+          "label": "Διάρκεια σε λεπτά",
+          "kind": "integer",
+          "required": false,
+          "target": ""
+        }
+      ]
+    }
+  ]
+}

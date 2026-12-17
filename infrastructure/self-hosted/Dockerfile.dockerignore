@@ -10,3 +10,5 @@
 !integrations/*/src/**/*.cs
 **/bin
 **/obj
+
+!clients/admin/src/content/catalog.json

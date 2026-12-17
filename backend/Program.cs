@@ -9,6 +9,7 @@ var connection = builder.Configuration.GetConnectionString("Main")
     ?? throw new InvalidOperationException("Set ConnectionStrings__Main");
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
 builder.Services.AddSingleton<Store>();
+builder.AddCatalog(connection);
 builder.Services.AddSingleton(new PasswordHasher<string>(Microsoft.Extensions.Options.Options.Create(
     new PasswordHasherOptions { IterationCount = 210000 })));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
@@ -54,4 +55,5 @@ app.Use(async (c, next) =>
 app.MapGet("/health", () => Results.Ok(new { ready = true }));
 app.MapAccounts();
 app.MapCommunities();
+await app.MapCatalog();
 app.Run();

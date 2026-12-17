@@ -1,3 +1,4 @@
+import { mountCatalog } from './catalog.js'
 const $ = id => document.getElementById(id)
 const base = '/api/communities/'
 const empty = '00000000-0000-0000-0000-000000000000'
@@ -91,6 +92,7 @@ async function show(id){
     ${g.entries.slice().reverse().map(e=>`<div class="row"><span>${unitName(e.unit)} · ${esc(e.description)}<br>${new Date(e.at).toLocaleDateString('el-GR')}</span><b>${money(e.cents)}</b></div>`).join('')}</article>
     ${g.admin?`<article><h2>Πρόσφατη δραστηριότητα</h2>${g.activity.map(e=>`<div class="row">${labels[e.action]} <small>${new Date(e.at).toLocaleString('el-GR')}</small></div>`).join('')}</article>`:''}
     </div>`
+  if(g.admin) mountCatalog($('workspace'),base+id+'/catalog',api,run)
 }
 $('groups').onchange=()=>run(()=>show($('groups').value))
 $('logout').onclick=()=>run(async()=>{ await api('/api/logout',{}); reset() })

@@ -1,10 +1,12 @@
-# admin
+# Local schema editor
 
-Manage invitations, rules and proposal history.
+Instance maintainers edit [catalog.json](src/content/catalog.json) with Keystatic.
+The editor is separate from the public Astro client. Keep it on loopback.
 
-Planned inputs from [identity](../../modules/identity/README.md), [communities](../../modules/communities/README.md), [membership](../../modules/membership/README.md), [governance](../../modules/governance/README.md), [audit](../../modules/audit/README.md).
+1. With Node 24, install dependencies in this directory and run the dev script.
+2. Open [Keystatic](http://127.0.0.1:4322/keystatic). Edit the tables singleton and save.
+3. Review the JSON change. Rebuild the backend or Compose image to embed it.
 
-Direct consumers • None planned yet
-
-[Boundaries](AGENTS.md) · [Next step](STATUS.md) · [Contracts](../../contracts/README.md)
-[Up](../README.md)
+Use lowercase keys starting with a letter. The first field is required text.
+For references, enter the target table key. Required links must have no cycles.
+[Version rules](../../contracts/catalog.md) · [Status](STATUS.md) · [Home](../../README.md)

@@ -5,6 +5,7 @@ Local prototype · [.NET 10 host](backend/README.md) · [Astro client](clients/w
 
 - [Work on one piece](AGENTS.md) · [Modules](modules/README.md)
 - [Voting walkthrough](docs/architecture/voting.md) · [Contracts](contracts/README.md)
+- [Custom tables](clients/admin/README.md) · [Catalog checks](docs/catalog.md)
 - [Clients](clients/README.md) · [Integrations](integrations/README.md)
 - [Hosting](infrastructure/README.md) · [Integration checks](tests/integration/README.md)
 - [Decisions](docs/decisions/README.md) · [Reuse](docs/reuse-candidates.md)

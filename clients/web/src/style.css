@@ -37,3 +37,10 @@ p{color:#48635e}
 .hero{background:#124f48;color:white;padding:22px;border-radius:18px;margin:18px 0}
 .hero b{font-size:2rem}
 @media(max-width:760px){#auth,.grid{grid-template-columns:1fr}#auth form{max-width:none}nav>label{max-width:none;flex-basis:100%}article{padding:16px}}
+
+.catalog{margin:24px 0}
+.catalog summary{padding:16px 0}
+.catalog .records{overflow-x:auto}
+.catalog table{width:100%;border-collapse:collapse;text-align:left}
+.catalog th,.catalog td{padding:12px;border-bottom:1px solid #dfe4db;min-width:9rem;overflow-wrap:anywhere}
+.catalog select{max-width:100%}
