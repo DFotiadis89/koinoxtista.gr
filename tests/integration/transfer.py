@@ -50,10 +50,33 @@ with tempfile.TemporaryDirectory() as folder:
         result = subprocess.run(app + ["transfer", "import", str(corrupt), str(identities)],
                                 env=env, capture_output=True)
         assert result.returncode != 0 and b"RuleError" in result.stderr, field
+    # A conflict after community and access writes must roll back both.
+    with sqlite3.connect(target) as db:
+        original = db.execute("SELECT definition FROM catalog_versions WHERE version=1").fetchone()[0]
+        db.execute("UPDATE catalog_versions SET definition=json_set(definition, '$.Tables[0].Label', 'Conflict')")
+    failed = subprocess.run(load, env=env, capture_output=True)
+    assert failed.returncode != 0 and b"Conflicting schema version" in failed.stderr
+    with sqlite3.connect(target) as db:
+        for table in ("communities", "access_index", "catalog_rows"):
+            assert db.execute("SELECT count(*) FROM " + table).fetchone() == (0,)
+        db.execute("UPDATE catalog_versions SET definition=?", (original,))
     subprocess.run(load, env=env, check=True)
     retry = subprocess.run(load, env=env, capture_output=True)
     assert retry.returncode != 0
-    # Model an offline change and concurrent reads/writes through independent connections.
+    # Simulate the original unversioned SQLite installation with populated tables.
+    with sqlite3.connect(target) as db:
+        db.execute("DROP INDEX access_by_community")
+        db.execute("DROP TABLE koino_schema")
+    for _ in range(2):
+        subprocess.run(app + ["--migrate"], env=env, check=True)
+    with sqlite3.connect(target) as db:
+        assert db.execute("SELECT version FROM koino_schema WHERE component='sqlite'").fetchone() == (2,)
+        db.execute("UPDATE koino_schema SET version=999")
+    assert subprocess.run(app + ["--migrate"], env=env, capture_output=True).returncode != 0
+    with sqlite3.connect(target) as db:
+        assert db.execute("SELECT version FROM koino_schema").fetchone() == (999,)
+        db.execute("UPDATE koino_schema SET version=2")
+    # Model concurrent offline edits through independent SQLite connections.
     import concurrent.futures
     def rename(i):
         with sqlite3.connect(target, timeout=15) as db:
@@ -83,7 +106,11 @@ with tempfile.TemporaryDirectory() as folder:
         subprocess.run(docker + ["app", "sh", "-ec", script, "target", *args], check=True)
 
     run_target("--migrate")
+    destination("UPDATE koino_schema SET version=1")
+    destination("DROP INDEX catalog_chronology")
     run_target("--migrate")
+    assert destination("SELECT count(*) FROM koino_schema WHERE version=2") == "2"
+    assert destination("SELECT to_regclass('catalog_chronology')") == "catalog_chronology"
     for i, person in enumerate(mapping):
         destination(f"INSERT INTO accounts VALUES ('{uuid.UUID(person)}','test{i}','fake')")
     for name, content in [("offline.zip", output.read_bytes()),

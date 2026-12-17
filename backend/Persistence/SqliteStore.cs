@@ -26,10 +26,9 @@ sealed class SqliteStore(string connection, StorageOptions options) : ICommunity
 
     public async Task Initialize()
     {
-        if (!options.Bootstrap) { await Ready(); return; }
-        await Run(true, tx =>
+        await Run(options.Bootstrap, tx =>
         {
-            using var cmd = Sql(tx, """
+            Migrations.Apply(tx, options.Bootstrap, "sqlite", """
                 CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS communities(id TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(json_valid(state)));
                 CREATE TABLE IF NOT EXISTS access_index(person TEXT NOT NULL REFERENCES accounts(id),
@@ -38,9 +37,10 @@ sealed class SqliteStore(string connection, StorageOptions options) : ICommunity
                 CREATE TABLE IF NOT EXISTS catalog_rows(community TEXT NOT NULL REFERENCES communities(id),
                     version INTEGER NOT NULL REFERENCES catalog_versions(version), entity TEXT NOT NULL,
                     id TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(community,version,entity,id));
-                """);
-            return cmd.ExecuteNonQuery();
+                """, "CREATE INDEX IF NOT EXISTS access_by_community ON access_index(community,person)");
+            return true;
         });
+        await Ready();
     }
 
     public Task<bool> Ready() => Run(false, tx =>

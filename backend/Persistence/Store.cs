@@ -30,11 +30,15 @@ sealed class Store(NpgsqlDataSource db, StorageOptions options) : ICommunityStor
 
     public async Task Initialize()
     {
-        if (!options.Bootstrap) { await Ready(); return; }
+
         using var sql = new StreamReader(typeof(Store).Assembly
             .GetManifestResourceStream("Koinoxtista.Persistence.001.sql")!);
-        await using var cmd = db.CreateCommand(await sql.ReadToEndAsync());
-        await cmd.ExecuteNonQueryAsync();
+        await using var connection = await db.OpenConnectionAsync();
+        await using var tx = await connection.BeginTransactionAsync();
+        Migrations.Apply(tx, options.Bootstrap, "core", await sql.ReadToEndAsync(),
+            "CREATE INDEX IF NOT EXISTS access_by_community ON access_index(community,person)");
+        await tx.CommitAsync();
+        await Ready();
     }
 
     public async Task<List<object>> List(Guid person)

@@ -9,7 +9,7 @@ sealed class PostgresCatalog(NpgsqlDataSource data, StorageOptions options) : IC
     {
         await using var conn = await data.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
-        await using var ddl = new NpgsqlCommand("""
+        Migrations.Apply(tx, options.Bootstrap, "catalog", """
             CREATE TABLE IF NOT EXISTS catalog_versions (
                 version integer PRIMARY KEY, definition jsonb NOT NULL
             );
@@ -19,8 +19,7 @@ sealed class PostgresCatalog(NpgsqlDataSource data, StorageOptions options) : IC
                 recorded_at timestamptz NOT NULL DEFAULT now(),
                 PRIMARY KEY (community, version, entity, id)
             );
-            """, conn, tx);
-        if (options.Bootstrap) await ddl.ExecuteNonQueryAsync();
+            """, "CREATE INDEX IF NOT EXISTS catalog_chronology ON catalog_rows(community,version,recorded_at,id)");
         var definition = spec.Canonical();
         await using var register = new NpgsqlCommand("""
             INSERT INTO catalog_versions(version, definition) VALUES ($1,$2::jsonb)

@@ -34,7 +34,20 @@ static class CatalogApi
         }
         CatalogSpec Current() => active ?? throw new RuleError("Ο κατάλογος δεν είναι διαθέσιμος.", 503);
 
-        app.MapGet("/health/catalog", () => Results.StatusCode(active is null ? 503 : 200));
+        app.MapGet("/health/catalog", async () =>
+        {
+            if (active is null) return Results.StatusCode(503);
+            try
+            {
+                // Empty is reserved and never assigned to a community.
+                await db.Read(Guid.Empty, active.Version);
+                return Results.StatusCode(200);
+            }
+            catch (Exception ex) when (ex is System.Data.Common.DbException or TimeoutException)
+            {
+                return Results.StatusCode(503);
+            }
+        });
         var api = app.MapGroup("/api/communities/{id:guid}/catalog").RequireAuthorization();
         static async Task Authorize(ICommunityStore store, Guid id, ClaimsPrincipal actor)
         {
