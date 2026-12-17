@@ -31,7 +31,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 if (portable)
 {
     builder.Configuration["Storage:Provider"] = "SQLite";
-    var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Koinoxtista");
+    var dir = Environment.GetEnvironmentVariable("KOINO_PORTABLE_DIR")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Koinoxtista");
+    if (!Path.IsPathFullyQualified(dir)) throw new InvalidOperationException("Use an absolute portable directory.");
     Directory.CreateDirectory(dir);
     builder.Configuration["ConnectionStrings:Main"] = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
         { DataSource = Path.Combine(dir, "community.db") }.ToString();

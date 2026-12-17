@@ -36,9 +36,56 @@ jobs:
           KOINO_SECRET_FILE="$RUNNER_TEMP/Koinoxtista/postgres-password.txt" docker compose -f infrastructure/self-hosted/compose.yaml up -d --wait --build
           curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:5080/health/catalog
       - run: pwsh -File tests/integration/Local.ps1 -StockCatalog
-      - name: Transfer PostgreSQL community to SQLite
+      - name: Round trip PostgreSQL through SQLite
         env:
           KOINO_SECRET_FILE: ${{ runner.temp }}/Koinoxtista/postgres-password.txt
         run: python3 tests/integration/transfer.py
       - if: failure()
         run: docker ps -a && (docker logs koinoxtista-local-app-1 || true)
+
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci && npm run build
+        working-directory: clients/web
+      - name: Publish web and .NET together
+        shell: bash
+        run: |
+          mkdir -p backend/wwwroot
+          cp -R clients/web/dist/. backend/wwwroot/
+          dotnet publish backend/Koinoxtista.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o package
+          cp LICENSE package/
+          cp docs/portable.md package/README.md
+      - if: runner.os == 'Linux'
+        run: |
+          printf '%s\n' '#!/bin/sh' 'exec "$(dirname "$0")/Koinoxtista" --portable' > package/start.sh
+          chmod +x package/start.sh
+          python3 tests/integration/portable.py package/Koinoxtista
+          tar -czf Koinoxtista-${{ matrix.rid }}.tar.gz -C package .
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          '@"%~dp0Koinoxtista.exe" --portable' | Set-Content package/start.cmd -Encoding ascii
+          python tests/integration/portable.py package/Koinoxtista.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path package/* -DestinationPath Koinoxtista-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Koinoxtista-${{ matrix.rid }}
+          path: Koinoxtista-${{ matrix.rid }}.*
+          if-no-files-found: error
