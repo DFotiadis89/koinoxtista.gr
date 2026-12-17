@@ -8,4 +8,7 @@ Start with the [repair proposal](../../docs/architecture/voting.md) in both dire
 4. Confirm the second community cannot see or change that proposal.
 5. Repeat for both [hosting modes](../../infrastructure/README.md).
 
-These are planned checks. [Home](../../README.md)
+Run `dotnet run --project tests/integration/Checks.csproj` from the root for in-memory checks.
+With the [local app](../../infrastructure/self-hosted/README.md) running, use `pwsh -File tests/integration/Local.ps1` for HTTP and ODS checks. Each run leaves two synthetic accounts and two communities in the disposable database. The test adds a second membership after opening. Managed hosting remains untested.
+
+[Home](../../README.md)

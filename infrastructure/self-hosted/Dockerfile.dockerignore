@@ -1,0 +1,12 @@
+**
+!clients/web/package.json
+!clients/web/package-lock.json
+!clients/web/src/**
+!backend/Koinoxtista.csproj
+!backend/**/*.cs
+!backend/Persistence/001.sql
+!contracts/**/*.cs
+!modules/*/src/**/*.cs
+!integrations/*/src/**/*.cs
+**/bin
+**/obj

@@ -1,0 +1,47 @@
+name: koinoxtista-local
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: koinoxtista
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - data:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "koinoxtista"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+    secrets: [db_password]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export ConnectionStrings__Main="Host=db;Database=koinoxtista;Username=postgres;Password=$$(cat /run/secrets/db_password)"
+        exec dotnet Koinoxtista.dll
+    ports:
+      - "127.0.0.1:5080:8080"
+    networks: [default, private]
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+networks:
+  private:
+    internal: true
+volumes:
+  data:
+  keys:
+secrets:
+  db_password:
+    file: ${LOCALAPPDATA:?Set LOCALAPPDATA to a directory outside the repository}/Koinoxtista/postgres-password.txt
