@@ -10,3 +10,5 @@ The editor is separate from the public Astro client. Keep it on loopback.
 Use lowercase keys starting with a letter. The first field is required text.
 For references, enter the target table key. Required links must have no cycles.
 [Version rules](../../contracts/catalog.md) · [Status](STATUS.md) · [Home](../../README.md)
+
+[Advertising previews](../web/AD-PREVIEW.md) use a separate singleton. Saving it does not change catalog versions.

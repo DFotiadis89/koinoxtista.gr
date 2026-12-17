@@ -1,0 +1,102 @@
+---
+const { position, lang = 'en' } = Astro.props
+const el = lang === 'el'
+const enabled = process.env.AD_LAB_PLACEMENT === position
+const google = process.env.AD_LAB_SAMPLE === 'yes'
+---
+{enabled && (
+  <aside class="sample-placement" data-placement={position} lang={lang}
+    aria-label={el ? 'Δοκιμαστική διαφήμιση' : 'Test advertisement'}>
+    <style is:inline>
+      .sample-placement { display:grid; justify-items:center; gap:12px; margin:40px auto; width:100%; min-width:0; color:inherit; font:500 14px/1.5 system-ui,sans-serif; text-align:center; }
+      .sample-placement > span { text-transform:uppercase; font-size:11px; letter-spacing:.14em }
+      .sample-placement [data-frame] { width:min(300px,100%); height:250px; display:grid; place-content:center; background:#8176590d; outline:1px dashed #80796885; outline-offset:-1px; overflow:auto }
+      .sample-placement [data-frame]::after { content:'300 × 250'; font-size:23px; font-variant-numeric:tabular-nums }
+      .sample-placement [data-frame].active::after { display:none }
+      .sample-placement [data-frame].active { outline:none; background:none }
+      .sample-placement button { color:inherit; font:inherit; background:transparent; padding:10px 18px; border:1px solid currentColor; border-radius:6px; cursor:pointer }
+      .sample-placement [hidden] { display:none }
+      .sample-placement [role=status] { max-width:32em; margin:0 }
+      .sample-placement[data-placement=sidebar] { display:none }
+      @media(min-width:900px) {
+        .sample-placement[data-placement=footer] [data-frame] { width:min(728px,100%); height:90px }
+        .sample-placement[data-placement=footer] [data-frame]::after { content:'728 × 90' }
+      }
+      @media(min-width:1080px) {
+        .sample-placement[data-placement=sidebar] { display:grid; margin:0; width:300px; grid-column:2; grid-row:1 / span 20; align-self:start }
+        .with-rail { display:grid; grid-template-columns:minmax(0,1fr) 300px; column-gap:48px; align-items:start }
+        .with-rail > :not(.sample-placement) { grid-column:1; min-width:0 }
+      }
+    </style>
+    <span>{el ? 'Διαφήμιση · Προεπισκόπηση' : 'Advertisement · Preview'}</span>
+    <div data-frame id="publisher-sample"></div>
+    {google && (
+      <div>
+        <p role="status">{el ? 'Η δοκιμή θα συνδεθεί με την Google.' : 'Loading the sample will contact Google.'}</p>
+        <button type="button" hidden>{el ? 'Φόρτωση δείγματος Google' : 'Load Google test ad'}</button>
+        <script is:inline>
+          (() => {
+            const frame = document.getElementById('publisher-sample')
+            const box = frame.closest('aside')
+            const greek = box.lang === 'el'
+            const button = box.querySelector('button')
+            const status = box.querySelector('[role=status]')
+            if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+              status.textContent = greek ? 'Μόνο τοπική δοκιμή' : 'Local testing only'
+              return
+            }
+            button.hidden = false
+            button.addEventListener('click', () => {
+              const width = frame.clientWidth
+              if (width < 300) {
+                status.textContent = greek ? 'Χρειάζονται 300 px πλάτος.' : 'At least 300 px of width required.'
+                return
+              }
+              if (button.hidden) return
+              button.hidden = true
+              status.textContent = greek ? 'Φόρτωση…' : 'Loading…'
+              const wide = width >= 728
+              const size = wide ? [728, 90] : [300, 250]
+              const unit = wide ? '/6355419/Travel/Europe' : '/6355419/Travel/Europe/France/Paris'
+              let done = false
+              const finish = (message) => {
+                if (done) return
+                done = true
+                clearTimeout(timer)
+                status.textContent = message
+              }
+              const fail = () => finish(greek ? 'Το δείγμα δεν φορτώθηκε.' : 'Sample unavailable or blocked.')
+              const timer = setTimeout(fail, 12000)
+              const tag = window.googletag = window.googletag || { cmd: [] }
+              tag.cmd.push(() => {
+                if (done || frame.clientWidth < size[0]) return fail()
+                try {
+                  const service = tag.pubads()
+                  const slot = tag.defineSlot(unit, size, frame.id)
+                  if (!slot) return fail()
+                  slot.addService(service)
+                  tag.setConfig({ disableInitialLoad: true })
+                  service.addEventListener('slotRenderEnded', event => {
+                    if (event.slot !== slot) return
+                    if (event.isEmpty) return finish(greek ? 'Κενή θέση' : 'No sample returned.')
+                    frame.classList.add('active')
+                    finish(greek ? 'Το δείγμα εμφανίστηκε.' : 'Sample rendered.')
+                  })
+                  tag.enableServices()
+                  tag.display(frame.id)
+                  service.refresh([slot])
+                } catch { fail() }
+              })
+              const script = document.createElement('script')
+              script.async = true
+              script.crossOrigin = 'anonymous'
+              script.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js'
+              script.onerror = fail
+              document.head.append(script)
+            })
+          })()
+        </script>
+      </div>
+    )}
+  </aside>
+)}

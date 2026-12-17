@@ -7,6 +7,27 @@ export default config({
   storage: { kind: 'local' },
   ui: { brand: { name: 'Κοινόχτιστα' } },
   singletons: {
+    advertising: singleton({
+      label: 'Διαφημίσεις · δημόσιος οδηγός',
+      path: 'src/content/advertising',
+      format: { data: 'json' },
+      schema: {
+        placement: fields.select({
+          label: 'Θέση διαφήμισης',
+          defaultValue: 'off',
+          options: [
+            { value: 'off', label: 'Χωρίς διαφημίσεις' },
+            { value: 'footer', label: 'Α · Οριζόντια μετά το άρθρο' },
+            { value: 'inline', label: 'Β · Μέσα στο άρθρο' },
+            { value: 'sidebar', label: 'Γ · Δεξιά στήλη σε υπολογιστή' }
+          ]
+        }),
+        googleSample: fields.checkbox({
+          label: 'Δοκιμή Google Ad Manager μόνο σε τοπική προεπισκόπηση',
+          defaultValue: false
+        })
+      }
+    }),
     catalog: singleton({
       label: 'Πίνακες και σχέσεις',
       path: 'src/content/catalog',

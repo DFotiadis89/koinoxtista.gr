@@ -1,0 +1,50 @@
+---
+import '../../style.css'
+import AdPreview from '../../AdPreview.astro'
+export function getStaticPaths() {
+  return process.env.AD_LAB_GUIDE === 'yes' ? [{ params: { topic: 'expenses' } }] : []
+}
+---
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Πώς μοιράζεται μια δαπάνη · Κοινόχτιστα</title>
+</head>
+<body>
+  <header><strong>Κοινόχτιστα</strong><small>ΟΔΗΓΟΣ ΠΟΛΥΚΑΤΟΙΚΙΑΣ</small></header>
+  <main>
+    <div class={process.env.AD_LAB_PLACEMENT === 'sidebar' ? 'with-rail' : ''}>
+      <div>
+        <h1>Πώς μοιράζεται μια δαπάνη;</h1>
+        <p>Δύο διαμερίσματα μοιράζονται το κόστος καθαρισμού της εισόδου. Ας δούμε πώς βγαίνει το ποσό που αναλογεί στο καθένα με ένα υποθετικό παράδειγμα.</p>
+        <h2>Από τα χιλιοστά στα ευρώ</h2>
+        <p>Για τη συγκεκριμένη δαπάνη, το πρώτο διαμέρισμα συμμετέχει με 600 χιλιοστά και το δεύτερο με 400. Πολλαπλασιάζουμε το ποσό με τα χιλιοστά του διαμερίσματος και διαιρούμε με το σύνολο, δηλαδή το 1.000.</p>
+        <article>
+          <small>ΚΑΘΑΡΙΣΜΟΣ ΕΙΣΟΔΟΥ</small>
+          <div class="row"><span>Διαμέρισμα 001 · 60%</span><b>6,01 €</b></div>
+          <div class="row"><span>Διαμέρισμα 002 · 40%</span><b>4,00 €</b></div>
+          <div class="row"><strong>Σύνολο</strong><strong>10,01 €</strong></div>
+        </article>
+        <AdPreview position="inline" lang="el" />
+        <h2>Πού πήγε το ένα λεπτό;</h2>
+        <p>Τα ακριβή ποσά είναι 6,006 € και 4,004 €. Στο παράδειγμα, το επιπλέον λεπτό πηγαίνει στο διαμέρισμα με το μεγαλύτερο δεκαδικό υπόλοιπο. Έτσι οι δύο χρεώσεις αθροίζονται ακριβώς στο αρχικό ποσό.</p>
+        <h2>Πώς ελέγχω το υπόλοιπο;</h2>
+        <p>Η πληρωμή καταγράφεται χωριστά από τη χρέωση. Αν το δεύτερο διαμέρισμα πληρώσει 4,00 €, το δικό του υπόλοιπο μηδενίζεται. Για την είσοδο εκκρεμούν ακόμη 6,01 €.</p>
+      </div>
+      <AdPreview position="sidebar" lang="el" />
+    </div>
+    <AdPreview position="footer" lang="el" />
+  </main>
+  <style>
+    main { max-width:1100px }
+    main > div:not(.with-rail) { max-width:740px; margin:auto }
+    h2 { margin-top:1.75rem }
+    p { font-size:1.1rem; line-height:1.7 }
+    article { margin:24px 0 }
+    article small { display:block; margin-bottom:16px }
+  </style>
+</body>
+</html>
