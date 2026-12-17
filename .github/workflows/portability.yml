@@ -7,11 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - run: dotnet run --project tests/integration/Checks.csproj
@@ -28,11 +28,13 @@ jobs:
           dotnet backend/bin/Debug/net10.0/Koinoxtista.dll &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:5080/ready
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:5080/ready
           pwsh -File tests/integration/Local.ps1 -StockCatalog
       - run: |
           mkdir -p "$RUNNER_TEMP/Koinoxtista"
           openssl rand -hex 32 > "$RUNNER_TEMP/Koinoxtista/postgres-password.txt"
-          LOCALAPPDATA="$RUNNER_TEMP" docker compose -f infrastructure/self-hosted/compose.yaml up -d --wait --build
-          curl -fsS --retry 20 --retry-connrefused http://127.0.0.1:5080/health/catalog
+          KOINO_SECRET_FILE="$RUNNER_TEMP/Koinoxtista/postgres-password.txt" docker compose -f infrastructure/self-hosted/compose.yaml up -d --wait --build
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:5080/health/catalog
       - run: pwsh -File tests/integration/Local.ps1 -StockCatalog
+      - if: failure()
+        run: docker ps -a && (docker logs koinoxtista-local-app-1 || true)

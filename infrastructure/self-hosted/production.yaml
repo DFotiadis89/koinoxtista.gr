@@ -1,0 +1,29 @@
+name: koinoxtista
+services:
+  app:
+    image: ${KOINO_IMAGE:-koinoxtista:local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Storage__Bootstrap: "false"
+      ConnectionStrings__Main: ${KOINO_MAIN:?Supply the runtime connection}
+      ConnectionStrings__Catalog: ${KOINO_CATALOG:-}
+      Catalog__Path: ${KOINO_SCHEMA:-}
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+      - ${KOINO_CONFIG_DIR:-./config}:/config:ro
+    ports:
+      - "127.0.0.1:5080:8080"
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "dotnet", "Koinoxtista.dll", "--probe"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+volumes:
+  keys:
