@@ -3,14 +3,24 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-record CatalogSlice(CatalogSpec Definition, List<CatalogRow> Rows);
-record CommunityArchive(int Format, Guid Id, Community State, Guid[] People, List<CatalogSlice> Catalogs)
+static class CommunityArchive
 {
+    static readonly JsonSerializerOptions Json = new() {
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+    };
+
+    internal static Dictionary<Guid, Guid> ReadMap(string json) =>
+        JsonSerializer.Deserialize<Dictionary<Guid, Guid>>(json, Json)
+            ?? throw new InvalidDataException("Missing identity map.");
+
     internal const int Limit = 64 * 1024 * 1024;
-    internal void Write(string file)
+    internal static void Write(string file, ArchiveV1.Document archive)
     {
-        Validate();
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(this);
+        ArchiveValidation.Validate(archive);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(archive, Json);
         if (bytes.Length > Limit) throw new InvalidDataException("Archive exceeds 64 MiB uncompressed.");
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
@@ -21,7 +31,7 @@ record CommunityArchive(int Format, Guid Id, Community State, Guid[] People, Lis
         digest.Write(Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(bytes))));
     }
 
-    internal static CommunityArchive Read(string file)
+    internal static ArchiveV1.Document Read(string file)
     {
         using var zip = ZipFile.OpenRead(file);
         if (zip.Entries.Count != 2) throw new InvalidDataException("Unexpected archive layout.");
@@ -38,48 +48,9 @@ record CommunityArchive(int Format, Guid Id, Community State, Guid[] People, Lis
         var bytes = Bytes("community.json", Limit);
         if (Encoding.ASCII.GetString(Bytes("sha256.txt", 64)) != Convert.ToHexString(SHA256.HashData(bytes)))
             throw new InvalidDataException("Checksum mismatch.");
-        var bundle = JsonSerializer.Deserialize<CommunityArchive>(bytes) ?? throw new InvalidDataException("Empty archive");
-        bundle.Validate();
+        var bundle = JsonSerializer.Deserialize<ArchiveV1.Document>(bytes, Json)
+            ?? throw new InvalidDataException("Empty archive");
+        ArchiveValidation.Validate(bundle);
         return bundle;
-    }
-
-    internal void Validate()
-    {
-        if (Format != 1 || Id == Guid.Empty || State.Invites.Count != 0 ||
-            !People.ToHashSet().SetEquals(State.Units.SelectMany(u => u.Members).Append(State.Owner)))
-            throw new InvalidDataException("Invalid community or access list");
-        if (Catalogs.Select(x => x.Definition.Version).Distinct().Count() != Catalogs.Count)
-            throw new InvalidDataException("Duplicate versions");
-        foreach (var slice in Catalogs)
-        {
-            slice.Definition.Validate();
-            var keys = slice.Rows.Select(r => (r.Table, r.Id)).ToHashSet();
-            if (keys.Count != slice.Rows.Count || keys.Count > 500) throw new InvalidDataException("Invalid row count");
-            foreach (var row in slice.Rows)
-            {
-                if (row.Id == Guid.Empty) throw new InvalidDataException("Empty row ID");
-                var (values, links) = slice.Definition.ValidateRow(row.Table, new(slice.Definition.Version, row.Values));
-                if (values.Count != row.Values.Count || values.Any(pair => row.Values[pair.Key] != pair.Value))
-                    throw new InvalidDataException("Noncanonical catalog value");
-                if (links.Any(link => !keys.Contains(link)))
-                    throw new InvalidDataException("Dangling catalog reference");
-            }
-        }
-    }
-
-    internal Community Rebind(Dictionary<Guid,Guid> map)
-    {
-        if (People.Length != map.Count || !People.All(map.ContainsKey) || map.Values.Distinct().Count() != map.Count)
-            throw new InvalidDataException("Supply exactly one distinct local account per source account.");
-        Guid Person(Guid id) => map[id];
-        return new Community {
-            Name = State.Name, Owner = Person(State.Owner), Entries = State.Entries,
-            Units = State.Units.Select(u => u with { Members = u.Members.Select(Person).ToHashSet() }).ToList(),
-            History = State.History.Select(a => a with { Actor = a.Actor is Guid id ? Person(id) : null }).ToList(),
-            Proposals = State.Proposals.Select(p => p with {
-                Electorate = p.Electorate.ToDictionary(e => e.Key, e => e.Value.Select(Person).ToArray()),
-                Votes = p.Votes.ToDictionary(v => v.Key, v => v.Value.ToDictionary(b => Person(b.Key), b => b.Value))
-            }).ToList()
-        };
     }
 }

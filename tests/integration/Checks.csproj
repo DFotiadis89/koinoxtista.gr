@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../backend/Koinoxtista.csproj" />
+    <None Update="fixtures/community-v1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

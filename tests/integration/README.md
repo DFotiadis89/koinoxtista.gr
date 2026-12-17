@@ -8,7 +8,9 @@ Start with the [repair proposal](../../docs/architecture/voting.md) in both dire
 4. Confirm the second community cannot see or change that proposal.
 5. Repeat for both [hosting modes](../../infrastructure/README.md).
 
-Run `dotnet run --project tests/integration/Checks.csproj` from the root for in-memory checks.
+Run `dotnet run --project tests/integration/Checks.csproj` from the root for domain and [format-1 checks](ArchiveChecks.cs). The [synthetic payload](fixtures/community-v1.json) was checked against c80d454. Keep it independent of the current writer. SQLite files and synthetic ZIPs go under the ignored test build directory.
+
+For SQLite → PostgreSQL → SQLite, append `-- --archive-postgres PORT` to that command. Use only a fresh disposable loopback PostgreSQL instance with an empty `koinoxtista_archive_test` database. Set `KOINO_TEST_PASSWORD` for its `postgres` user. The checks create schema, accounts and community data.
 With the [local app](../../infrastructure/self-hosted/README.md) running, use `pwsh -File tests/integration/Local.ps1` for HTTP and ODS checks. Each run leaves two synthetic accounts and two communities in the disposable database. The test adds a second membership after opening. Managed hosting remains untested.
 
 [Home](../../README.md)

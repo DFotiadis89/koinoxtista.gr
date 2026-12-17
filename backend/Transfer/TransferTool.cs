@@ -12,7 +12,7 @@ static class TransferTool
         {
             var copy = CommunityArchive.Read(name);
             Console.WriteLine(JsonSerializer.Serialize(new { copy.Id, copy.People, copy.State.Owner,
-                entries = copy.State.Entries.Count, versions = copy.Catalogs.Select(c => c.Definition.Version) }));
+                entries = copy.State.Entries.Length, versions = copy.Catalogs.Select(c => c.Definition.Version) }));
             return;
         }
         var provider = config["Storage:Provider"] ?? "Postgres";
@@ -33,12 +33,10 @@ static class TransferTool
             var state = JsonSerializer.Deserialize<Community>((string)(await Scalar(db, null,
                 sqlite ? "SELECT state FROM communities WHERE id=@p0" : "SELECT state::text FROM communities WHERE id=@p0", id)
                 ?? throw new InvalidDataException("No such community")))!;
-            state.Invites.Clear();
-            var people = state.Units.SelectMany(x => x.Members).Append(state.Owner).Distinct().Order().ToArray();
             await using var catalog = string.IsNullOrWhiteSpace(separate) ? null : new NpgsqlConnection(separate);
             if (catalog != null) await catalog.OpenAsync();
             var slices = await ReadCatalog((DbConnection?)catalog ?? db, id);
-            new CommunityArchive(1, id, state, people, slices).Write(path);
+            CommunityArchive.Write(path, ArchiveMapping.Export(id, state, slices));
             return;
         }
         if (args is ["import", var file, var mapping])
@@ -46,7 +44,7 @@ static class TransferTool
             if (!string.IsNullOrWhiteSpace(separate))
                 throw new InvalidOperationException("Import into one database to guarantee atomicity.");
             var archive = CommunityArchive.Read(file);
-            var map = JsonSerializer.Deserialize<Dictionary<Guid,Guid>>(await File.ReadAllTextAsync(mapping))!;
+            var map = CommunityArchive.ReadMap(await File.ReadAllTextAsync(mapping));
             var state = archive.Rebind(map);
             await using var tx = await db.BeginTransactionAsync();
             foreach (var person in map.Values)
@@ -59,7 +57,7 @@ static class TransferTool
             foreach (var slice in archive.Catalogs)
             {
                 var v = slice.Definition.Version;
-                var definition = slice.Definition.Canonical();
+                var definition = ArchiveMapping.ToSpec(slice.Definition).Canonical();
                 await ExecuteSql(db, tx, $"INSERT INTO catalog_versions(version,definition) VALUES(@p0,{json}) ON CONFLICT DO NOTHING", v, definition);
                 var stored = await Scalar(db, tx, "SELECT CAST(definition AS text) FROM catalog_versions WHERE version=@p0", v);
                 if (JsonSerializer.Deserialize<CatalogSpec>((string)stored!)!.Canonical() != definition)

@@ -65,3 +65,5 @@ Check(stock.Canonical() == rewritten.Canonical(), "Missing and blank ordinary ta
 Check(stock.Canonical() != (stock with { Version = stock.Version + 1 }).Canonical(), "Version remains significant");
 var changed = stock with { Tables = stock.Tables.Select(t => t with { Label = "Changed" }).ToArray() };
 Check(stock.Canonical() != changed.Canonical(), "Real schema edits stay visible");
+
+await ArchiveChecks.Run(args);

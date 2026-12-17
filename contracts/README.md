@@ -10,4 +10,4 @@ Amounts are integer cents. Preserve request UUIDs across financial retries.
 
 [Checks](../tests/integration/Checks.cs) · [Home](../README.md)
 
-[Custom tables and relationships](catalog.md)
+[Custom tables and relationships](catalog.md) · [Community archive format 1](ArchiveV1.cs) · [Transfer guide](../docs/recovery.md)
