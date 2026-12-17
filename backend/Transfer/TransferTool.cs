@@ -15,9 +15,14 @@ static class TransferTool
                 entries = copy.State.Entries.Count, versions = copy.Catalogs.Select(c => c.Definition.Version) }));
             return;
         }
-        var sqlite = string.Equals(config["Storage:Provider"], "SQLite", StringComparison.OrdinalIgnoreCase);
+        var provider = config["Storage:Provider"] ?? "Postgres";
+        var sqlite = provider.Equals("SQLite", StringComparison.OrdinalIgnoreCase);
+        if (!sqlite && !provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Storage provider must be Postgres or SQLite.");
         var main = config.GetConnectionString("Main") ?? throw new InvalidOperationException("Set ConnectionStrings__Main");
         var separate = config.GetConnectionString("Catalog");
+        if (sqlite && !string.IsNullOrWhiteSpace(separate))
+            throw new InvalidOperationException("SQLite uses one file. Unset ConnectionStrings__Catalog.");
         await using DbConnection db = sqlite
             ? new SqliteConnection(new SqliteConnectionStringBuilder(main) { ForeignKeys = true, Mode = SqliteOpenMode.ReadWrite }.ToString())
             : new NpgsqlConnection(main);

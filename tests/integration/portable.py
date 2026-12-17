@@ -4,7 +4,9 @@ import http.cookiejar
 import json
 import os
 import pathlib
+import sqlite3
 import subprocess
+import urllib.error
 import sys
 import tempfile
 import time
@@ -43,6 +45,19 @@ with tempfile.TemporaryDirectory() as folder:
             with client.open(base + "/", timeout=10) as page:
                 assert b"<html" in page.read().lower()
             if first:
+                # Simulate an unavailable catalog without touching the core tables.
+                with sqlite3.connect(data / "community.db") as db:
+                    db.execute("ALTER TABLE catalog_rows RENAME TO unavailable")
+                    try:
+                        api("/health/catalog")
+                    except urllib.error.HTTPError as error:
+                        assert error.code == 503
+                    else:
+                        raise AssertionError("Catalog probe failed to detect a storage outage")
+                    api("/ready")
+                    db.execute("ALTER TABLE unavailable RENAME TO catalog_rows")
+                db.close()
+                api("/health/catalog")
                 api("/api/register", credentials)
             api("/api/login", credentials)
             if first:

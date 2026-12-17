@@ -32,3 +32,21 @@ docker compose -f $compose exec -T db pg_restore -U postgres --exit-on-error -d 
 
 [Boundaries](AGENTS.md) · [Next step](STATUS.md) · [Contracts](../../contracts/README.md)
 [Up](../README.md)
+
+## Linux with an existing PostgreSQL server
+
+[Production Compose](production.yaml) binds to loopback and expects an external database. Set `KOINO_MAIN` privately. Optionally set `KOINO_CATALOG` for a second PostgreSQL database. For custom definitions mount a private host directory via `KOINO_CONFIG_DIR` and set `KOINO_SCHEMA=/config/catalog.json`. The app user needs read access.
+
+Stop all writers and back up first. From the repository root, use a migration connection with schema privileges for the first two commands. Switch to runtime credentials with read and write access to the application tables before starting the service.
+
+```sh
+docker compose -f infrastructure/self-hosted/production.yaml build app
+docker compose -f infrastructure/self-hosted/production.yaml run --rm --no-deps app --migrate
+docker compose -f infrastructure/self-hosted/production.yaml up -d --wait
+curl -fsS http://127.0.0.1:5080/ready
+curl -fsS http://127.0.0.1:5080/health/catalog
+```
+
+Production disables automatic schema upgrades. Core readiness and catalog availability are separate. A failed initialization of the optional catalog requires a restart after repair. Production sign-in requires HTTPS through a trusted proxy. Keep the service private pending the [public-use review](../../docs/local.md).
+
+[Transfer and rollback](../../docs/recovery.md) · [Offline launch](../../docs/portable.md)

@@ -4,6 +4,6 @@
 
 On a test copy, Keystatic saved and reopened v2 with a required inspections.job reference to maintenance. The [catalog checks](../../docs/catalog.md) passed for linked records, reload and community switching without web changes.
 
-Open issue · Save without edits left v1 intact. Saving version 2 then 1 omitted five empty target strings. The [version guard](../../contracts/catalog.md) rejected that rewritten v1 on startup. Restoring the original file recovered the rows. Review empty and absent targets before changing version comparison.
+Resolved on the portability branch · [Canonical comparison](../../contracts/Catalog.cs) treats omitted and empty targets equally on ordinary fields. [Regression checks](../../tests/integration/Checks.cs) preserve real schema edits. The original issue was a v2 → v1 save omitting five blank targets.
 
 [Scope](README.md)

@@ -12,3 +12,7 @@ Run `dotnet run --project tests/integration/Checks.csproj` from the root for in-
 With the [local app](../../infrastructure/self-hosted/README.md) running, use `pwsh -File tests/integration/Local.ps1` for HTTP and ODS checks. Each run leaves two synthetic accounts and two communities in the disposable database. The test adds a second membership after opening. Managed hosting remains untested.
 
 [Home](../../README.md)
+
+[Portability workflow](../../.github/workflows/portability.yml) · [Results and limits](STATUS.md)
+
+Use [transfer.py](transfer.py) only inside a fresh disposable CI stack. It creates a database and exercises migration, rollback and identity mapping with synthetic data. [portable.py](portable.py) needs a self-contained executable and an unused loopback port 5080.

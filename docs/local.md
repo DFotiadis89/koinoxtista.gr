@@ -1,9 +1,9 @@
 # Local Codex handover
 
-Target a disposable local environment. Builds and tests are pending. Keep the public domain disconnected.
+Target a disposable local environment. See [verification status](../tests/integration/STATUS.md). Keep the public domain disconnected.
 
 1. From the repository root, use .NET 10, Node 24 LTS and PostgreSQL 16 or newer.
-2. Run `npm --prefix clients/web install` and review the generated lockfile. Run `npm --prefix clients/web run build`.
+2. Run `npm --prefix clients/web ci` using the committed lockfile. Run `npm --prefix clients/web run build`.
 3. Copy the contents of `clients/web/dist/` into `backend/wwwroot/` before publishing. Only generated static assets belong there.
 4. Run `dotnet build backend/Koinoxtista.csproj` and `dotnet run --project tests/integration/Checks.csproj`.
 5. Set `ConnectionStrings__Main` to a private PostgreSQL connection string for a fresh database. The application creates tables on startup.
@@ -27,5 +27,5 @@ Create a second community and confirm direct requests from a nonmember fail, inc
 ## Before public use
 
 Review registration, recovery, membership revocation, voting privacy, proxy configuration and abuse limits.
-Test concurrent writes and database upgrades. The current snapshot store rewrites a whole community per change.
+Rehearse [upgrades and recovery](recovery.md) against representative backups and expected load. The current snapshot store rewrites a whole community per change.
 Ballots are stored by person. This is a local prototype without secret voting or certified accounting.

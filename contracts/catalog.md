@@ -8,6 +8,6 @@ Only the community owner may read and append records. Clients never supply datab
 - Send strings for text, signed integers, ISO dates and reference UUIDs. Use the existing cookie and X-Koinoxtista header.
 - References must exist in the same community, version and target table.
 
-Definitions are immutable per version. A different definition with the same version stops startup.
+Definitions are immutable per version. An omitted ordinary target equals an empty one. A different definition with the same version disables the catalog while the core stays available. Explicit migration fails on that conflict. [Archive import](../docs/recovery.md) shares API value validation.
 A higher version starts an empty dataset. Old rows remain stored. Plan a migration before switching real data.
 [Provider contract](Catalog.cs) · [Local checks](../docs/catalog.md)

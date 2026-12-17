@@ -1,5 +1,7 @@
 # self-hosted
 
+[Portability checks](../../tests/integration/STATUS.md) cover the disposable Linux Compose stack. [Production deployment](README.md) with external databases and a TLS proxy remains a separate operator drill.
+
 2026-12-17 · [Local setup](README.md) verified with Node 24, .NET 10 and PostgreSQL 16. The application runs on loopback. PostgreSQL has no published port.
 
 - Clean boot, root, client script and health passed. All 15 in-memory checks and the [HTTP fixture](../../tests/integration/README.md) passed.

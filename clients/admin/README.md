@@ -5,7 +5,7 @@ The editor is separate from the public Astro client. Keep it on loopback.
 
 1. With Node 24, install dependencies in this directory and run the dev script.
 2. Open [Keystatic](http://127.0.0.1:4322/keystatic). Edit the tables singleton and save.
-3. Review the JSON change. Rebuild the backend or Compose image to embed it.
+3. Review the JSON change. Set `Catalog__Path` to the JSON file and restart, or rebuild the image to embed it.
 
 Use lowercase keys starting with a letter. The first field is required text.
 For references, enter the target table key. Required links must have no cycles.
