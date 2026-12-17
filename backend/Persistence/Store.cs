@@ -1,0 +1,66 @@
+using Npgsql;
+using System.Text.Json;
+
+sealed class Store(NpgsqlDataSource db)
+{
+    public async Task Initialize()
+    {
+        using var sql = new StreamReader(typeof(Store).Assembly
+            .GetManifestResourceStream("Koinoxtista.Persistence.001.sql")!);
+        await using var cmd = db.CreateCommand(await sql.ReadToEndAsync());
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    public async Task<List<object>> List(Guid person)
+    {
+        await using var cmd = db.CreateCommand("""
+            SELECT id, state->>'Name' FROM communities
+            JOIN access_index ON community=id WHERE person=$1 ORDER BY 2,id
+            """);
+        cmd.Parameters.AddWithValue(person);
+        await using var rows = await cmd.ExecuteReaderAsync();
+        List<object> result = [];
+        while (await rows.ReadAsync()) result.Add(new { id = rows.GetGuid(0), name = rows.GetString(1) });
+        return result;
+    }
+
+    // One lock per community serializes joins, ballot closing and balance changes.
+    public async Task<T> Apply<T>(Guid id, Guid actor, Func<Community,T> operation,
+        bool write = false, bool join = false, Community? create = null)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        var state = create;
+        if (state is null)
+        {
+            var sql = "SELECT state::text FROM communities WHERE id=$1"
+                + (join ? "" : " AND EXISTS (SELECT 1 FROM access_index WHERE community=$1 AND person=$2)")
+                + (write ? " FOR UPDATE" : "");
+            await using var read = new NpgsqlCommand(sql, conn, tx);
+            read.Parameters.AddWithValue(id);
+            if (!join) read.Parameters.AddWithValue(actor);
+            if (await read.ExecuteScalarAsync() is not string json) throw new RuleError("Δεν βρέθηκε.", 404);
+            state = JsonSerializer.Deserialize<Community>(json)!;
+        }
+        var result = operation(state);
+        if (write)
+        {
+            await using var save = new NpgsqlCommand(create is null
+                ? "UPDATE communities SET state=$2::jsonb WHERE id=$1"
+                : "INSERT INTO communities(id,state) VALUES($1,$2::jsonb)", conn, tx);
+            save.Parameters.AddWithValue(id);
+            save.Parameters.AddWithValue(JsonSerializer.Serialize(state));
+            await save.ExecuteNonQueryAsync();
+            if (join || create is not null)
+            {
+                await using var index = new NpgsqlCommand(
+                    "INSERT INTO access_index VALUES($1,$2) ON CONFLICT DO NOTHING", conn, tx);
+                index.Parameters.AddWithValue(actor);
+                index.Parameters.AddWithValue(id);
+                await index.ExecuteNonQueryAsync();
+            }
+        }
+        await tx.CommitAsync();
+        return result;
+    }
+}

@@ -1,7 +1,7 @@
 # Koinoxtista.gr · Κοινόχτιστα
 
 A community can manage shared expenses, invite members into sub-accounts and vote in both directions.
-This repository contains the design scaffold. There is no runnable application yet.
+Local prototype · [.NET 10 host](backend/README.md) · [Astro client](clients/web/README.md) · [Setup and test plan](docs/local.md)
 
 - [Work on one piece](AGENTS.md) · [Modules](modules/README.md)
 - [Voting walkthrough](docs/architecture/voting.md) · [Contracts](contracts/README.md)

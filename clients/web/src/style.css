@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.5 system-ui,sans-serif;color:#142f30;background:#f5f4ed;--ink:#124f48}
+body,h1,h2,p{margin:0}
+header,main{width:min(1120px,92%);margin:auto}
+header,nav,.row,strong{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #ccd5cc}
+strong{font-size:1.28rem;letter-spacing:-.04em}
+main{padding:24px 0 80px}
+#auth,.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+#auth{align-items:center;min-height:62vh}
+#auth form{max-width:440px;width:100%;justify-self:end;padding:clamp(20px,4vw,48px)}
+h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.1;letter-spacing:-.055em;margin:24px 0;overflow-wrap:anywhere}
+#auth h1{font-size:clamp(3rem,6vw,5.6rem)}
+h2{font-size:1.2rem;margin-bottom:12px}
+h3{margin:0 0 8px;overflow-wrap:anywhere}
+article,#auth form,#invite{background:white;border:1px solid #dfe4db;border-radius:20px;padding:22px;min-width:0}
+small,summary,a{color:var(--ink);font-weight:650}
+small{letter-spacing:.05em}
+summary,button{cursor:pointer}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:14px 0}
+label{flex:1 1 124px;font-size:.88rem;font-weight:600;min-width:0}
+#auth label,#auth h2{flex-basis:100%}
+input,select,button{font:inherit;border:1px solid #b5c5c0;border-radius:10px;padding:11px 14px;min-height:46px}
+input,select{display:block;width:100%;margin-top:5px;background:white;color:inherit;font-size:1rem}
+button{color:white;background:var(--ink);font-weight:600;border:0}
+button:hover{filter:brightness(1.15)}
+.light,header button{background:#dcece3;color:var(--ink)}
+button[aria-pressed=true]{background:#f9c759;color:#18342e}
+.row,.poll{padding:16px 0;border-top:1px solid #e1e6df;overflow-wrap:anywhere}
+.row span{flex:1;min-width:90px}
+#message:not(:empty){background:#ffdfaa;padding:12px;margin-bottom:18px;border-radius:12px}
+#invite{margin-bottom:20px}
+nav>label{max-width:360px}
+nav details{max-width:100%}
+p{color:#48635e}
+.hero{background:#124f48;color:white;padding:22px;border-radius:18px;margin:18px 0}
+.hero b{font-size:2rem}
+@media(max-width:760px){#auth,.grid{grid-template-columns:1fr}#auth form{max-width:none}nav>label{max-width:none;flex-basis:100%}article{padding:16px}}

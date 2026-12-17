@@ -1,0 +1,46 @@
+---
+import "../style.css";
+---
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Κοινόχτιστα · Η πολυκατοικία μου</title>
+</head>
+<body>
+  <header>
+    <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 29V10L13 3V29M18 29V14L29 8V29" stroke="currentColor" fill="none" stroke-width="4"/>
+    </svg>Κοινόχτιστα</strong>
+    <button id="logout" hidden>Αποσύνδεση</button>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <div id="invite" hidden><label>Κωδικός πρόσκλησης · ισχύει μία φορά για 24 ώρες
+      <input id="code" readonly /></label><button id="dismiss">Κλείσιμο</button></div>
+    <section id="auth" hidden>
+      <div><small>Η ΠΟΛΥΚΑΤΟΙΚΙΑ ΜΟΥ</small><h1>Μια κοινή<br/>διεύθυνση.</h1>
+      <p>Προτάσεις, ψηφοφορίες και κοινόχρηστα σε έναν χώρο.</p></div>
+      <form data-task="auth">
+        <h2>Καλώς ήρθες</h2>
+        <label>Όνομα χρήστη<input name="login" autocomplete="username" minlength="3" maxlength="100" required /></label>
+        <label>Κωδικός<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required /></label>
+        <button value="login">Σύνδεση</button><button class="light" value="register">Εγγραφή</button>
+      </form>
+    </section>
+    <div id="desk" hidden>
+      <nav><label>Κοινότητα<select id="groups"></select></label>
+        <details id="setup"><summary>Νέα κοινότητα ή συμμετοχή</summary>
+          <form data-task="create"><label>Όνομα κοινότητας<input name="name" required maxlength="100" /></label><button>Δημιουργία</button></form>
+          <form data-task="join"><label>Κωδικός πρόσκλησης<input name="name" required /></label><button>Συμμετοχή</button></form>
+        </details>
+      </nav>
+      <div id="workspace"></div>
+    </div>
+    <noscript>Ενεργοποιήστε τη JavaScript για να συνεχίσετε.</noscript>
+  </main>
+  <script>import "../app.js";</script>
+</body>
+</html>

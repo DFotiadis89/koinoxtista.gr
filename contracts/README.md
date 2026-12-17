@@ -1,11 +1,11 @@
-# Shared contracts
+# Prototype contracts
 
-No interfaces published yet. Links between folders describe design intent.
+[Shared types](Domain.cs) · [Routes](../backend/CommunityApi.cs) · [Accounts](../modules/identity/src/Accounts.cs)
 
-1. Name the provider, consumers, version and community scope.
-2. Agree on sample input, output, errors, authorization and retry behavior.
-3. Add a synthetic fixture for both provider and consumer tests.
-4. Keep old versions available while consumers migrate.
+POST requests use JSON and X-Koinoxtista set to 1. Use same-origin cookies.
+Register, login and logout under /api. List or create at /api/communities/.
+Read or post a Change at /api/communities/{id}. Join via /join and export via /ledger.ods under that ID.
+Commands include unit, invite, open, vote, close, expense and payment.
+Amounts are integer cents. Preserve request UUIDs across financial retries.
 
-Audit and notifications consume events independently.
-[First scenario](../docs/architecture/voting.md) · [Home](../README.md)
+[Checks](../tests/integration/Checks.cs) · [Home](../README.md)

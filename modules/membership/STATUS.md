@@ -1,7 +1,7 @@
 # membership
 
-Scaffold only. No tests have run.
-Next, describe the smallest fixture for this case.
+Prototype added. Build and tests pending. [Local checks](../../docs/local.md)
+Next, verify this case.
 
 A person with two units retains one membership when the other expires.
 

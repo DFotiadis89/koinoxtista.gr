@@ -1,7 +1,7 @@
 # governance
 
-Scaffold only. No tests have run.
-Next, describe the smallest fixture for this case.
+Prototype added. Build and tests pending. [Local checks](../../docs/local.md)
+Next, verify this case.
 
 A rule change after opening leaves the original electorate intact.
 

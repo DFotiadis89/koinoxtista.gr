@@ -1,7 +1,7 @@
 # libreoffice
 
-Scaffold only. No tests have run.
-Next, describe the smallest fixture for this case.
+Prototype added. Build and tests pending. [Local checks](../../docs/local.md)
+Next, verify this case.
 
 Round-trip Greek labels, leading zeros and decimal amounts without changing totals.
 
