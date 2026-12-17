@@ -7,3 +7,5 @@ Two isolated Chromium sessions passed the [local fixture](../../docs/local.md) a
 Collabora on Android still needs a manual check.
 
 [Scope](README.md)
+
+2026-12-18 · [Optional ad trial](../web/AD-PREVIEW.md) uses synthetic content. See the [branch checks](https://github.com/DFotiadis89/koinoxtista.gr/actions/workflows/ad-preview.yml) for browser results. Manual editor saves and external Google delivery remain separate checks.

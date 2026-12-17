@@ -8,3 +8,5 @@ Direct consumers • None planned yet
 
 [Boundaries](AGENTS.md) · [Next step](STATUS.md) · [Contracts](../../contracts/README.md)
 [Up](../README.md)
+
+[Optional local ad previews](AD-PREVIEW.md) · Off by default. No live ads.

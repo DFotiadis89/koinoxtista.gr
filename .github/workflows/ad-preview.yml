@@ -1,0 +1,22 @@
+name: Ad placement previews
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: clients/web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm ci
+        working-directory: clients/admin
+      - run: npm run build
+      - run: npm install --prefix "$RUNNER_TEMP/ad-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+      - run: node ad-check.mjs
