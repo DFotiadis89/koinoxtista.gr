@@ -1,0 +1,27 @@
+name: Portability
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: dotnet run --project tests/integration/Checks.csproj
+      - run: npm ci && npm run build
+        working-directory: clients/web
+      - run: npm ci
+        working-directory: clients/admin
+      - run: |
+          mkdir -p "$RUNNER_TEMP/Koinoxtista"
+          openssl rand -hex 32 > "$RUNNER_TEMP/Koinoxtista/postgres-password.txt"
+          LOCALAPPDATA="$RUNNER_TEMP" docker compose -f infrastructure/self-hosted/compose.yaml up -d --wait --build
+          curl -fsS --retry 20 --retry-connrefused http://127.0.0.1:5080/health/catalog
+      - run: pwsh -File tests/integration/Local.ps1 -StockCatalog
