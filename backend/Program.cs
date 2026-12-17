@@ -15,6 +15,12 @@ if (args is ["--probe"])
     catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { Environment.ExitCode = 1; }
     return;
 }
+if (args is ["transfer", .. var parameters])
+{
+    var config = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+    await TransferTool.Execute(config, parameters);
+    return;
+}
 var portable = args is ["--portable"];
 var migrate = args is ["--migrate"];
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions

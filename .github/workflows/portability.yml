@@ -36,5 +36,9 @@ jobs:
           KOINO_SECRET_FILE="$RUNNER_TEMP/Koinoxtista/postgres-password.txt" docker compose -f infrastructure/self-hosted/compose.yaml up -d --wait --build
           curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:5080/health/catalog
       - run: pwsh -File tests/integration/Local.ps1 -StockCatalog
+      - name: Transfer PostgreSQL community to SQLite
+        env:
+          KOINO_SECRET_FILE: ${{ runner.temp }}/Koinoxtista/postgres-password.txt
+        run: python3 tests/integration/transfer.py
       - if: failure()
         run: docker ps -a && (docker logs koinoxtista-local-app-1 || true)
