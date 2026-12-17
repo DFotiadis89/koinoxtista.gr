@@ -21,7 +21,7 @@ sealed class PostgresCatalog(NpgsqlDataSource data) : ICatalogStore, IAsyncDispo
             );
             """, conn, tx);
         await ddl.ExecuteNonQueryAsync();
-        var definition = JsonSerializer.Serialize(spec);
+        var definition = spec.Canonical();
         await using var register = new NpgsqlCommand("""
             INSERT INTO catalog_versions(version, definition) VALUES ($1,$2::jsonb)
             ON CONFLICT (version) DO NOTHING
@@ -30,10 +30,10 @@ sealed class PostgresCatalog(NpgsqlDataSource data) : ICatalogStore, IAsyncDispo
         register.Parameters.AddWithValue(definition);
         await register.ExecuteNonQueryAsync();
         await using var verify = new NpgsqlCommand(
-            "SELECT definition=$2::jsonb FROM catalog_versions WHERE version=$1", conn, tx);
+            "SELECT definition::text FROM catalog_versions WHERE version=$1", conn, tx);
         verify.Parameters.AddWithValue(spec.Version);
-        verify.Parameters.AddWithValue(definition);
-        if (await verify.ExecuteScalarAsync() is not true)
+        if (await verify.ExecuteScalarAsync() is not string saved ||
+            JsonSerializer.Deserialize<CatalogSpec>(saved)?.Canonical() != definition)
             throw new InvalidDataException("Catalog version already exists with a different definition. Review migration first.");
         await tx.CommitAsync();
     }

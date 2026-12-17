@@ -56,3 +56,12 @@ using var zip = new ZipArchive(new MemoryStream(Sheet.Export(group, lines)));
 using var xml = zip.GetEntry("content.xml")!.Open();
 var text = XDocument.Load(xml).Root!.Value;
 Check(text.Contains("001") && text.Contains("Ρεύμα") && !text.Contains("002"), "Scoped ODS text");
+
+var stock = CatalogApi.ReadDefinition(null);
+var rewritten = stock with { Tables = stock.Tables.Select(t => t with {
+    Fields = t.Fields.Select(f => f.Kind == "reference" ? f : f with { Target = null }).ToArray()
+}).ToArray() };
+Check(stock.Canonical() == rewritten.Canonical(), "Missing and blank ordinary targets agree");
+Check(stock.Canonical() != (stock with { Version = stock.Version + 1 }).Canonical(), "Version remains significant");
+var changed = stock with { Tables = stock.Tables.Select(t => t with { Label = "Changed" }).ToArray() };
+Check(stock.Canonical() != changed.Canonical(), "Real schema edits stay visible");

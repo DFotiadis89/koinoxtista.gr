@@ -15,6 +15,17 @@ interface ICatalogStore
 
 record CatalogSpec(int Version, TableSpec[] Tables)
 {
+    // Keystatic omits an empty target when saving an ordinary field.
+    public string Canonical()
+    {
+        Validate();
+        return System.Text.Json.JsonSerializer.Serialize(this with {
+            Tables = Tables.Select(t => t with {
+                Fields = t.Fields.Select(f => f with { Target = f.Target ?? "" }).ToArray()
+            }).ToArray()
+        });
+    }
+
     public void Validate()
     {
         static void ValidateName(string key, string label, HashSet<string> keys)
@@ -26,6 +37,7 @@ record CatalogSpec(int Version, TableSpec[] Tables)
         }
         if (Version < 1 || Tables is not { Length: >= 1 and <= 24 })
             throw new InvalidDataException("Expected a positive version and 1–24 tables");
+        if (Tables.Any(t => t is null)) throw new InvalidDataException("Null table");
         HashSet<string> names = [];
         foreach (var t in Tables)
         {
@@ -35,6 +47,7 @@ record CatalogSpec(int Version, TableSpec[] Tables)
             HashSet<string> fields = [];
             foreach (var f in t.Fields)
             {
+                if (f is null) throw new InvalidDataException("Null field");
                 ValidateName(f.Key, f.Label, fields);
                 if (f.Kind == "reference" ? !Tables.Any(x => x.Key == f.Target)
                     : f.Kind is not ("text" or "date" or "integer") || !string.IsNullOrEmpty(f.Target))
