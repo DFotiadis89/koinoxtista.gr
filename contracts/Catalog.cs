@@ -65,6 +65,15 @@ record CatalogSpec(int Version, TableSpec[] Tables)
 
     public async Task<CatalogRow> Add(ICatalogStore db, Guid community, string key, NewRow input)
     {
+        var (values, links) = ValidateRow(key, input);
+        var row = new CatalogRow(Guid.NewGuid(), key, values);
+        await db.Insert(community, Version, row, links);
+        return row;
+    }
+
+    internal (Dictionary<string,string> Values, List<(string Table, Guid Id)> Links)
+        ValidateRow(string key, NewRow input)
+    {
         if (input.Version != Version) throw new RuleError("Ανανεώστε τη σελίδα.", 409);
         var table = Tables.SingleOrDefault(t => t.Key == key) ?? throw new RuleError("Άγνωστος πίνακας.", 404);
         if (input.Values is null || input.Values.Keys.Any(k => !table.Fields.Any(f => f.Key == k)))
@@ -95,8 +104,6 @@ record CatalogSpec(int Version, TableSpec[] Tables)
             }
             values[f.Key] = value;
         }
-        var row = new CatalogRow(Guid.NewGuid(), key, values);
-        await db.Insert(community, Version, row, links);
-        return row;
+        return (values, links);
     }
 }

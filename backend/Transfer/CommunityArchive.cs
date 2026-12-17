@@ -57,18 +57,12 @@ record CommunityArchive(int Format, Guid Id, Community State, Guid[] People, Lis
             if (keys.Count != slice.Rows.Count || keys.Count > 500) throw new InvalidDataException("Invalid row count");
             foreach (var row in slice.Rows)
             {
-                var fields = slice.Definition.Tables.Single(t => t.Key == row.Table).Fields;
-                if (row.Values.Keys.Any(k => !fields.Any(f => f.Key == k))) throw new InvalidDataException("Unknown column");
-                foreach (var field in fields)
-                {
-                    if (!row.Values.TryGetValue(field.Key, out var v))
-                    {
-                        if (field.Required) throw new InvalidDataException(field.Key);
-                        continue;
-                    }
-                    if (field.Kind == "reference" && !keys.Contains((field.Target!, Guid.Parse(v))))
-                        throw new InvalidDataException("Dangling catalog reference");
-                }
+                if (row.Id == Guid.Empty) throw new InvalidDataException("Empty row ID");
+                var (values, links) = slice.Definition.ValidateRow(row.Table, new(slice.Definition.Version, row.Values));
+                if (values.Count != row.Values.Count || values.Any(pair => row.Values[pair.Key] != pair.Value))
+                    throw new InvalidDataException("Noncanonical catalog value");
+                if (links.Any(link => !keys.Contains(link)))
+                    throw new InvalidDataException("Dangling catalog reference");
             }
         }
     }
