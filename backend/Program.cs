@@ -1,15 +1,11 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
-using Npgsql;
+using System.Data.Common;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-var connection = builder.Configuration.GetConnectionString("Main")
-    ?? throw new InvalidOperationException("Set ConnectionStrings__Main");
-builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
-builder.Services.AddSingleton<Store>();
-builder.AddCatalog(connection);
+builder.AddStorage();
 builder.Services.AddSingleton(new PasswordHasher<string>(Microsoft.Extensions.Options.Options.Create(
     new PasswordHasherOptions { IterationCount = 210000 })));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
@@ -34,7 +30,7 @@ builder.Services.AddRateLimiter(o =>
 });
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 32768);
 var app = builder.Build();
-await app.Services.GetRequiredService<Store>().Initialize();
+await app.Services.GetRequiredService<ICommunityStore>().Initialize();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
@@ -53,6 +49,11 @@ app.Use(async (c, next) =>
     catch (RuleError e) { await Results.Problem(statusCode: e.Status, detail: e.Message).ExecuteAsync(c); }
 });
 app.MapGet("/health", () => Results.Ok(new { ready = true }));
+app.MapGet("/ready", async (ICommunityStore store) =>
+{
+    try { return Results.StatusCode(await store.Ready() ? 200 : 503); }
+    catch (Exception ex) when (ex is DbException or TimeoutException) { return Results.StatusCode(503); }
+});
 app.MapAccounts();
 app.MapCommunities();
 await app.MapCatalog();

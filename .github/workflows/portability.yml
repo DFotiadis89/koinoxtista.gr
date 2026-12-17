@@ -19,6 +19,17 @@ jobs:
         working-directory: clients/web
       - run: npm ci
         working-directory: clients/admin
+      - name: SQLite HTTP and catalog checks
+        env:
+          Storage__Provider: SQLite
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5080
+        run: |
+          dotnet backend/bin/Debug/net10.0/Koinoxtista.dll &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:5080/ready
+          pwsh -File tests/integration/Local.ps1 -StockCatalog
       - run: |
           mkdir -p "$RUNNER_TEMP/Koinoxtista"
           openssl rand -hex 32 > "$RUNNER_TEMP/Koinoxtista/postgres-password.txt"

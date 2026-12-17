@@ -9,3 +9,9 @@
 appsettings.*.json
 *.user
 .vs/
+
+*.db
+*.db-*
+*.sqlite*
+*.koinoxtista.zip
+.secrets/

@@ -1,7 +1,7 @@
 using Npgsql;
 using System.Text.Json;
 
-sealed class PostgresCatalog(NpgsqlDataSource data) : ICatalogStore, IAsyncDisposable
+sealed class PostgresCatalog(NpgsqlDataSource data, StorageOptions options) : ICatalogStore, IAsyncDisposable
 {
     public ValueTask DisposeAsync() => data.DisposeAsync();
 
@@ -20,7 +20,7 @@ sealed class PostgresCatalog(NpgsqlDataSource data) : ICatalogStore, IAsyncDispo
                 PRIMARY KEY (community, version, entity, id)
             );
             """, conn, tx);
-        await ddl.ExecuteNonQueryAsync();
+        if (options.Bootstrap) await ddl.ExecuteNonQueryAsync();
         var definition = spec.Canonical();
         await using var register = new NpgsqlCommand("""
             INSERT INTO catalog_versions(version, definition) VALUES ($1,$2::jsonb)

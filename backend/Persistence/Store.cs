@@ -1,10 +1,36 @@
 using Npgsql;
 using System.Text.Json;
 
-sealed class Store(NpgsqlDataSource db)
+sealed class Store(NpgsqlDataSource db, StorageOptions options) : ICommunityStore, IIdentityStore
 {
+    public async Task<bool> Ready()
+    {
+        await using var query = db.CreateCommand("SELECT 1 FROM accounts, communities, access_index LIMIT 0");
+        await query.ExecuteNonQueryAsync();
+        return true;
+    }
+
+    public async Task<bool> Register(string login, string hash)
+    {
+        await using var cmd = db.CreateCommand(
+            "INSERT INTO accounts(id,login,password_hash) VALUES($1,$2,$3) ON CONFLICT DO NOTHING");
+        cmd.Parameters.AddWithValue(Guid.NewGuid());
+        cmd.Parameters.AddWithValue(login);
+        cmd.Parameters.AddWithValue(hash);
+        return await cmd.ExecuteNonQueryAsync() == 1;
+    }
+
+    public async Task<AccountLogin?> Find(string login)
+    {
+        await using var cmd = db.CreateCommand("SELECT id,password_hash FROM accounts WHERE login=$1");
+        cmd.Parameters.AddWithValue(login);
+        await using var row = await cmd.ExecuteReaderAsync();
+        return await row.ReadAsync() ? new AccountLogin(row.GetGuid(0), row.GetString(1)) : null;
+    }
+
     public async Task Initialize()
     {
+        if (!options.Bootstrap) { await Ready(); return; }
         using var sql = new StreamReader(typeof(Store).Assembly
             .GetManifestResourceStream("Koinoxtista.Persistence.001.sql")!);
         await using var cmd = db.CreateCommand(await sql.ReadToEndAsync());

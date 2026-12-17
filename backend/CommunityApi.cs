@@ -5,28 +5,28 @@ static class CommunityApi
     public static void MapCommunities(this WebApplication app)
     {
         var api = app.MapGroup("/api/communities").RequireAuthorization();
-        api.MapGet("/", async (Store store, ClaimsPrincipal user) =>
+        api.MapGet("/", async (ICommunityStore store, ClaimsPrincipal user) =>
             new { login = user.Identity!.Name, groups = await store.List(user.Subject()) });
-        api.MapPost("/", (Store store, ClaimsPrincipal user, Change input) =>
+        api.MapPost("/", (ICommunityStore store, ClaimsPrincipal user, Change input) =>
         {
             var id = Guid.NewGuid();
             var state = new Community { Name = Rules.Text(input.Name), Owner = user.Subject() };
             Audit.Record(state, "create", state.Owner);
             return store.Apply(id, state.Owner, _ => new { id }, write: true, create: state);
         });
-        api.MapPost("/{id:guid}/join", (Guid id, Store store, ClaimsPrincipal user, Change input) =>
+        api.MapPost("/{id:guid}/join", (Guid id, ICommunityStore store, ClaimsPrincipal user, Change input) =>
             store.Apply(id, user.Subject(), group =>
             {
                 Membership.Join(group, user.Subject(), input.Name);
                 Audit.Record(group, "join", user.Subject());
                 return new { id };
             }, write: true, join: true));
-        api.MapGet("/{id:guid}", (Guid id, Store store, ClaimsPrincipal user) =>
+        api.MapGet("/{id:guid}", (Guid id, ICommunityStore store, ClaimsPrincipal user) =>
             store.Apply(id, user.Subject(), group => View(group, user.Subject())));
-        api.MapGet("/{id:guid}/ledger.ods", (Guid id, Store store, ClaimsPrincipal user) =>
+        api.MapGet("/{id:guid}/ledger.ods", (Guid id, ICommunityStore store, ClaimsPrincipal user) =>
             store.Apply(id, user.Subject(), group => Results.File(
                 Sheet.Export(group, Ledger.Visible(group, user.Subject())), Sheet.Mime, "koinoxtista.ods")));
-        api.MapPost("/{id:guid}", (Guid id, Store store, ClaimsPrincipal user, Change input) =>
+        api.MapPost("/{id:guid}", (Guid id, ICommunityStore store, ClaimsPrincipal user, Change input) =>
             store.Apply(id, user.Subject(), group => Execute(group, user.Subject(), input), write: true));
     }
 
