@@ -1,4 +1,5 @@
 import { mountCatalog } from './catalog.js'
+import { overview } from './overview.js'
 const $ = id => document.getElementById(id)
 const base = '/api/communities/'
 const empty = '00000000-0000-0000-0000-000000000000'
@@ -61,7 +62,7 @@ async function show(id){
   const total='<label>Ποσό (€)<input name="amount" inputmode="decimal" required></label>'
   const select=`<label>Ιδιοκτησία<select name="unit" required>${options(g.units)}</select></label>`
   const act=(task,text,attrs='')=>`<button data-action="${task}" ${attrs}>${text}</button>`
-  const polls=g.proposals.map(p=>`<div class="poll">
+  const polls=g.proposals.map(p=>`<div class="poll" id="poll-${esc(p.id)}">
     <small>${unitName(p.source)} → ${p.source?'Κοινότητα':'Ιδιοκτησίες'}</small>
     <h3>${esc(p.title)}</h3><b>${p.outcome}</b>
     <p>Ναι ${p.yes} · Όχι ${p.no} · Απαρτία ${p.needed} ιδιοκτησίες (${p.quorumPercent}%)</p>
@@ -73,6 +74,7 @@ async function show(id){
   $('workspace').innerHTML=`
     <h1>${esc(g.name)}</h1>
     <div class="hero row"><span>${g.admin?'Συνολικό υπόλοιπο':'Υπόλοιπο ιδιοκτησιών μου'}</span><b>${amount(g.entries)}</b></div>
+    ${overview(g, {esc, money, unitName, labels})}
     <div class="grid">
     <article><h2>Ιδιοκτησίες · ${g.units.reduce((n,u)=>n+u.shares,0)}/1000</h2>
     ${g.units.map(u=>`<div class="row"><span>${esc(u.name)}${u.mine?' • δική μου':''}<br>${u.shares}‰ · ${u.members} μέλη</span>
@@ -81,16 +83,16 @@ async function show(id){
     ${g.admin?`<form data-task="unit"><label>Ιδιοκτησία<input name="name" required maxlength="100" placeholder="Α1"></label>
       <label>Χιλιοστά<input name="shares" type="number" min="1" max="1000" required></label><button>Προσθήκη</button></form>
       <p>Δημιουργήστε πρόσκληση για κάθε μέλος, ακόμη και για εσάς αν ψηφίζετε.</p>`:''}</article>
-    <article><h2>Συνέλευση</h2>
+    <article id="assembly"><h2>Συνέλευση</h2>
     <p>Μία ψήφος ανά ιδιοκτησία με πλειοψηφία όσων ψήφισαν. Οι ισοψηφίες δεν μετρούν στην απαρτία.</p>
     <form data-task="open">${name}<label>Από<select name="unit" required>${g.admin?`<option value="${empty}">Κοινότητα</option>`:''}${options(mine)}</select></label>
     <label>Απαρτία (%)<input type="number" min="1" max="100" value="50" name="quorum" required></label>
     <button>Νέα πρόταση</button></form>${polls}</article>
-    <article><h2>Κινήσεις</h2><a href="${base+id}/ledger.ods">Εξαγωγή για LibreOffice (.ods)</a>
+    <article id="statement"><h2>Κινήσεις</h2><a href="${base+id}/ledger.ods">Εξαγωγή για LibreOffice (.ods)</a>
     ${g.admin?`<form data-task="expense">${name}${total}<button>Κατανομή δαπάνης</button></form>
     <form data-task="payment">${select}${name}${total}<button>Καταχώριση πληρωμής</button></form>`:''}
     ${g.entries.slice().reverse().map(e=>`<div class="row"><span>${unitName(e.unit)} · ${esc(e.description)}<br>${new Date(e.at).toLocaleDateString('el-GR')}</span><b>${money(e.cents)}</b></div>`).join('')}</article>
-    ${g.admin?`<article><h2>Πρόσφατη δραστηριότητα</h2>${g.activity.map(e=>`<div class="row">${labels[e.action]} <small>${new Date(e.at).toLocaleString('el-GR')}</small></div>`).join('')}</article>`:''}
+    ${g.admin?`<article id="activity"><h2>Πρόσφατη δραστηριότητα</h2>${g.activity.map(e=>`<div class="row">${labels[e.action]} <small>${new Date(e.at).toLocaleString('el-GR')}</small></div>`).join('')}</article>`:''}
     </div>`
   if(g.admin) mountCatalog($('workspace'),base+id+'/catalog',api,run)
 }

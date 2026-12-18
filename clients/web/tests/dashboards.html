@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Κοινόχτιστα · Δείγμα επισκόπησης</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../src/style.css">
+  <style>
+    header small{background:#ffdfaa;padding:5px 12px;border-radius:20px;letter-spacing:0}
+    nav{justify-content:flex-start;gap:8px;margin-bottom:24px}
+    nav button{background:#dcece3;color:var(--ink)}
+    nav button[aria-pressed=true]{background:var(--ink);color:white}
+    h1{font-size:clamp(2rem,4vw,3rem);margin:8px 0 20px}
+    .hero{display:grid;grid-template-columns:2fr 3fr;gap:24px;padding:clamp(20px,4vw,36px)}
+    .hero b{display:block;font-variant-numeric:tabular-nums;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em}
+    .hero p{color:#dcece3;font-size:.94rem}
+    .bar{display:flex;height:13px;border-radius:8px;overflow:hidden;background:#518079;margin:10px 0}
+    .bar i{background:#a7e4c4}
+    .bar i+i{background:#f9c759}
+    .bar i+i+i{background:#acc9f6}
+    .key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.92rem}
+    .key span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#a7e4c4;margin-right:6px}
+    .key span+span:before{background:#f9c759}
+    .key span+span+span:before{background:#acc9f6}
+    details{background:white;border:1px solid #dfe4db;border-radius:16px;padding:16px 18px}
+    details p{margin-top:10px}
+    @media(max-width:720px){.hero{grid-template-columns:1fr}nav button{flex:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 29V10L13 3V29M18 29V14L29 8V29" stroke="currentColor" fill="none" stroke-width="4"/>
+    </svg>Κοινόχτιστα</strong>
+    <small>Δοκιμαστικά δεδομένα</small>
+  </header>
+  <main>
+    <nav aria-label="Προβολή δείγματος">
+      <button aria-pressed="true" aria-controls="member">Μέλος</button>
+      <button aria-pressed="false" aria-controls="owner">Διαχείριση κοινότητας</button>
+      <button aria-pressed="false" aria-controls="platform">Πλατφόρμα</button>
+    </nav>
+    <section id="member" aria-labelledby="member-heading">
+      <small>Β2 · Δεκέμβριος 2026</small>
+      <h1 id="member-heading">Πολυκατοικία Ακτής</h1>
+      <div class="hero">
+        <div>Υπόλοιπο ιδιοκτησιών μου<b>64,20 €</b></div>
+        <div>Χρεώσεις Δεκεμβρίου
+          <div class="bar" aria-hidden="true"><i style="flex:4280"></i><i style="flex:1340"></i><i style="flex:800"></i></div>
+          <div class="key"><span>Θέρμανση 42,80 €</span><span>Καθαριότητα 13,40 €</span><span>Ρεύμα 8,00 €</span></div>
+        </div>
+      </div>
+      <div class="overview">
+        <h2>Επισκόπηση <span>Μέλος</span></h2>
+        <div class="summary-blocks">
+          <div class="summary-block">
+            <h3>Τελευταίες κινήσεις</h3>
+            <ul>
+              <li><div>Θέρμανση<span>Β2 · 17 Δεκ 2026</span></div><b>42,80 €</b></li>
+              <li><div>Καθαριότητα<span>Β2 · 12 Δεκ 2026</span></div><b>13,40 €</b></li>
+            </ul>
+          </div>
+          <div class="summary-block">
+            <h3>Ανοιχτές ψηφοφορίες</h3>
+            <ul>
+              <li><div>Αλλαγή θυροτηλεφώνου<span>Β2 · Εκκρεμεί η ψήφος σας</span></div></li>
+              <li><div>Φωτισμός εισόδου<span>Β2 · Ψηφίσατε</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <details><summary>Αναλυτικές κινήσεις Β2</summary>
+        <div class="row">17 Δεκ · Θέρμανση<b>42,80 €</b></div>
+        <div class="row">12 Δεκ · Καθαριότητα<b>13,40 €</b></div>
+        <div class="row">05 Δεκ · Ρεύμα<b>8,00 €</b></div>
+      </details>
+    </section>
+    <section id="owner" aria-labelledby="owner-heading" hidden>
+      <small>12 ιδιοκτησίες · Δεκέμβριος 2026</small>
+      <h1 id="owner-heading">Πολυκατοικία Ακτής</h1>
+      <div class="hero">
+        <div>Συνολικό υπόλοιπο<b>600,00 €</b></div>
+        <div>Είσπραξη κοινοχρήστων · 75%
+          <div class="bar" aria-hidden="true"><i style="flex:3"></i><i style="flex:1"></i></div>
+          <div class="key"><span>Εισπράξεις 1.800,00 €</span><span>Υπόλοιπο 600,00 €</span></div>
+        </div>
+      </div>
+      <div class="overview">
+        <h2>Επισκόπηση <span>Διαχείριση κοινότητας</span></h2>
+        <div class="summary-blocks">
+          <div class="summary-block"><h3>Τελευταίες κινήσεις</h3><ul>
+            <li><div>Πληρωμή Δεκεμβρίου<span>Α3 · 18 Δεκ 2026</span></div><b>−95,00 €</b></li>
+            <li><div>Θέρμανση<span>Β2 · 17 Δεκ 2026</span></div><b>42,80 €</b></li>
+          </ul></div>
+          <div class="summary-block"><h3>Ανοιχτές ψηφοφορίες</h3><ul>
+            <li><div>Αλλαγή θυροτηλεφώνου<span>Ναι 4 · Όχι 1 · Όριο απαρτίας 6 (50%)</span></div></li>
+            <li><div>Φωτισμός εισόδου<span>Ναι 7 · Όχι 2 · Όριο απαρτίας 6 (50%)</span></div></li>
+          </ul></div>
+          <div class="summary-block"><h3>Δραστηριότητα</h3><ul>
+            <li>Πληρωμή<span>18 Δεκ, 10:15</span></li>
+            <li>Ψήφος<span>18 Δεκ, 09:20</span></li>
+            <li>Δαπάνη<span>17 Δεκ, 16:00</span></li>
+          </ul></div>
+        </div>
+      </div>
+      <details><summary>Σύνοψη Δεκεμβρίου</summary>
+        <div class="row">Χρεώσεις<b>2.400,00 €</b></div>
+        <div class="row">Πληρωμές<b>−1.800,00 €</b></div>
+        <div class="row">Υπόλοιπο<b>600,00 €</b></div>
+      </details>
+    </section>
+    <section id="platform" aria-labelledby="platform-heading" hidden>
+      <small>18 Δεκεμβρίου 2026 · 10:30</small>
+      <h1 id="platform-heading">Λειτουργία πλατφόρμας</h1>
+      <div class="hero">
+        <div>Κοινότητες<b>24</b><p>312 ενεργά μέλη</p></div>
+        <div>Ημερήσια αντίγραφα ασφαλείας
+          <div class="bar" aria-hidden="true"><i style="flex:23"></i><i style="flex:1"></i></div>
+          <div class="key"><span>23 επιτυχημένα</span><span>1 σε αναμονή</span></div>
+        </div>
+      </div>
+      <div class="overview">
+        <h2>Επισκόπηση <span>Πλατφόρμα</span></h2>
+        <div class="summary-blocks">
+          <div class="summary-block"><h3>Υπηρεσίες</h3><ul>
+            <li>Σύνδεση μελών<b>Διαθέσιμη</b></li>
+            <li>Υπηρεσία API<b>Διαθέσιμη</b></li>
+            <li>Αποθήκευση<b>Διαθέσιμη</b></li>
+          </ul></div>
+          <div class="summary-block"><h3>Συμβάντα συστήματος</h3><ul>
+            <li>Προγραμματισμός επανάληψης<span>10:25</span></li>
+            <li>Λήξη χρόνου αναμονής αντιγράφου<span>10:20</span></li>
+            <li>Έναρξη αντιγράφων<span>10:00</span></li>
+          </ul></div>
+        </div>
+      </div>
+      <details><summary>Εκκρεμές αντίγραφο ασφαλείας</summary>
+        <p>Η εργασία 024 θα επαναληφθεί στις 11:00. Το τελευταίο επιτυχημένο αντίγραφο δημιουργήθηκε στις 17 Δεκεμβρίου.</p>
+      </details>
+    </section>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('nav button')
+    for (const button of buttons) {
+      button.onclick = () => {
+        for (const item of buttons) {
+          item.setAttribute('aria-pressed', String(item === button))
+          document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button
+        }
+      }
+    }
+  </script>
+</body>
+</html>
