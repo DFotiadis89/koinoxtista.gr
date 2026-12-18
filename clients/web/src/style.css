@@ -8,13 +8,16 @@ header{padding:22px 0;border-bottom:1px solid #ccd5cc}
 strong{font-size:1.28rem;letter-spacing:-.04em}
 main{padding:24px 0 80px}
 #auth,.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
-#auth{align-items:center;min-height:62vh}
-#auth form{max-width:440px;width:100%;justify-self:end;padding:clamp(20px,4vw,48px)}
+#auth{grid-template-columns:1.28fr 1fr;gap:0;align-items:stretch;background:white;border:1px solid #dfe4db;border-radius:20px;overflow:hidden;margin-top:clamp(0px,5vh,56px)}
+#auth form{align-self:center;margin:0;padding:clamp(24px,4vw,56px);gap:18px}
+#auth h2{font-size:clamp(1.4rem,2.2vw,1.8rem);letter-spacing:-.03em}
+#auth button{flex:1 1 auto}
+#auth button[value=login]{flex-grow:3}
+#auth :focus-visible{outline:3px solid #188176;outline-offset:3px}
 h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.1;letter-spacing:-.055em;margin:24px 0;overflow-wrap:anywhere}
-#auth h1{font-size:clamp(3rem,6vw,5.6rem)}
 h2{font-size:1.2rem;margin-bottom:12px}
 h3{margin:0 0 8px;overflow-wrap:anywhere}
-article,#auth form,#invite{background:white;border:1px solid #dfe4db;border-radius:20px;padding:22px;min-width:0}
+article,#invite{background:white;border:1px solid #dfe4db;border-radius:20px;padding:22px;min-width:0}
 small,summary,a{color:var(--ink);font-weight:650}
 small{letter-spacing:.05em}
 summary,button{cursor:pointer}
@@ -36,7 +39,7 @@ nav details{max-width:100%}
 p{color:#48635e}
 .hero{background:#124f48;color:white;padding:22px;border-radius:18px;margin:18px 0}
 .hero b{font-size:2rem}
-@media(max-width:760px){#auth,.grid{grid-template-columns:1fr}#auth form{max-width:none}nav>label{max-width:none;flex-basis:100%}article{padding:16px}}
+@media(max-width:760px){#auth,.grid{grid-template-columns:1fr}#auth{margin-top:0}#auth form{padding:22px;gap:12px}#auth h2{margin-bottom:0}nav>label{max-width:none;flex-basis:100%}article{padding:16px}}
 
 .catalog{margin:24px 0}
 .catalog summary{padding:16px 0}

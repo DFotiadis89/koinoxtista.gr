@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import building from '../assets/koinoxtista.webp';
+---
+<div class="entry-scene">
+  <Image src={building} alt="" widths={[480, 800, 1120, building.width]}
+    sizes="(max-width: 760px) 92vw, (max-width: 960px) 850px, 1000px"
+    format="webp" quality={82} loading="lazy" decoding="async" />
+  <div>
+    <small>Η ΠΟΛΥΚΑΤΟΙΚΙΑ ΜΟΥ</small>
+    <h1>Μια κοινή<br />διεύθυνση.</h1>
+    <p>Προτάσεις, ψηφοφορίες και κοινόχρηστα σε έναν χώρο.</p>
+  </div>
+</div>
+
+<style>
+  .entry-scene {
+    --shade: 4 35 36;
+    --accent: #86e2cf;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: end;
+    min-width: 0;
+    min-height: clamp(460px, 64svh, 610px);
+    padding: clamp(28px, 3.8vw, 56px);
+    color: #fffaf0;
+    background: radial-gradient(ellipse at 85% 0, #287569, rgb(var(--shade)) 76%);
+  }
+  img, .entry-scene::before, .entry-scene::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  img { object-fit: cover; object-position: 70% 50%; z-index: -2; }
+  img.unavailable { visibility: hidden; }
+  .entry-scene::before {
+    content: "";
+    background: linear-gradient(0deg, rgb(var(--shade)) 0%, rgb(var(--shade) / .86) 26%, transparent 76%),
+      linear-gradient(53deg, rgb(var(--shade) / .86), transparent 68%);
+  }
+  small {
+    display: flex;
+    align-items: center;
+    gap: .85em;
+    color: var(--accent);
+    font-size: .73rem;
+    letter-spacing: .14em;
+  }
+  small::before { content: ""; height: 1px; width: 2.7em; background: currentColor; }
+  h1 { font: 500 clamp(3.1rem, 5.2vw, 4.65rem)/1.01 Georgia, serif; letter-spacing: -.045em; margin: .28em 0; }
+  p { color: #edf6ef; max-width: 23em; font-size: 1.05rem; text-wrap: balance; }
+  @media (max-width: 760px) {
+    .entry-scene { min-height: clamp(195px, 28svh, 270px); padding: clamp(18px, 5vw, 28px); }
+    img { object-position: 70% 28%; }
+    .entry-scene::before {
+      background: linear-gradient(90deg, rgb(var(--shade) / .96), rgb(var(--shade) / .74) 48%, transparent 88%),
+        linear-gradient(0deg, rgb(var(--shade) / .96), transparent 56%);
+    }
+    small { font-size: .62rem; letter-spacing: .105em; }
+    h1 { font-size: clamp(2.15rem, 8.8vw, 3rem); }
+    p { font-size: .89rem; line-height: 1.4; max-width: 21em; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit::after {
+      content: "";
+      background: radial-gradient(ellipse at 79% 26%, #ffb13c35, transparent 35%),
+        radial-gradient(circle at 74% 33%, #fff1bd 1px, transparent 2px),
+        radial-gradient(circle at 84% 47%, #ffdb82 1px, transparent 2px),
+        radial-gradient(circle at 54% 26%, #fff1bd 1px, transparent 2px),
+        radial-gradient(circle at 62% 40%, #ffe497 1px, transparent 2px);
+      animation: glow 6s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes glow {
+    from { opacity: .14; }
+    to { opacity: .9; transform: translateY(-4%); }
+  }
+</style>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('.entry-scene');
+  if (scene && 'IntersectionObserver' in window) {
+    const image = scene.querySelector('img')!;
+    let visible = false;
+    const sync = () => {
+      image.classList.toggle('unavailable', image.complete && !image.naturalWidth);
+      scene.classList.toggle('lit', visible && !document.hidden && image.naturalWidth > 0);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(scene);
+    document.addEventListener('visibilitychange', sync);
+    image.addEventListener('load', sync);
+    image.addEventListener('error', sync);
+  }
+</script>

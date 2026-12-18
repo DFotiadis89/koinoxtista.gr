@@ -1,5 +1,6 @@
 ---
 import "../style.css";
+import EntryScene from "../components/EntryScene.astro";
 ---
 <!doctype html>
 <html lang="el">
@@ -21,8 +22,7 @@ import "../style.css";
     <div id="invite" hidden><label>Κωδικός πρόσκλησης · ισχύει μία φορά για 24 ώρες
       <input id="code" readonly /></label><button id="dismiss">Κλείσιμο</button></div>
     <section id="auth" hidden>
-      <div><small>Η ΠΟΛΥΚΑΤΟΙΚΙΑ ΜΟΥ</small><h1>Μια κοινή<br/>διεύθυνση.</h1>
-      <p>Προτάσεις, ψηφοφορίες και κοινόχρηστα σε έναν χώρο.</p></div>
+      <EntryScene />
       <form data-task="auth">
         <h2>Καλώς ήρθες</h2>
         <label>Όνομα χρήστη<input name="login" autocomplete="username" minlength="3" maxlength="100" required /></label>
